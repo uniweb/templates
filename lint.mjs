@@ -18,6 +18,7 @@
  *   - No foundation writes a component inside a string
  *   - No section registers one format twice, which loses the first
  *   - A language link is a <Link reload>, which keeps the site's base
+ *   - A section's background is in the theme's words, not CSS
  *   - README.md's table has a row for every template
  *   - Links in this repo's own docs stay in this repo
  */
@@ -215,6 +216,26 @@ for (const name of templateNames) {
     if (!/\.jsx$/.test(file)) continue
     if (/<a\b[^<>]*href=\{[^}]*getLocaleUrl/.test(readFileSync(file, 'utf8'))) {
       errors.push(`${file.slice(ROOT.length + 1)}: a language link as a plain <a>, which loses the site's base — use <Link reload>`)
+    }
+  }
+}
+
+// A section's background is in the theme's words. Its color, a gradient's ends and an overlay's take
+// a palette shade (`primary-600`) or a token (`muted`), so they follow the palette and the scheme, and
+// the app's form can edit them; a CSS value (`var(--primary-600)`, `linear-gradient(…)`) it can only
+// carry. Templates are what agents copy, and until 2026-11-28 four sections here wrote CSS.
+for (const name of templateNames) {
+  for (const file of filesUnder(join(ROOT, name, 'site'))) {
+    if (!/\.md$/.test(file) || !/[\\/](pages|layout)[\\/]/.test(file)) continue
+    const frontmatter = readFileSync(file, 'utf8').match(/^---\n([\s\S]*?)\n---/)?.[1]
+    if (!frontmatter) continue
+    let inBackground = false
+    for (const line of frontmatter.split('\n')) {
+      if (/^background:/.test(line)) inBackground = true
+      else if (/^\S/.test(line)) inBackground = false
+      if (inBackground && /var\(--|-gradient\(|rgba?\(/.test(line)) {
+        errors.push(`${file.slice(ROOT.length + 1)}: a background in CSS (${line.trim()}) — write it in the theme's words: primary-600, or gradient: { start: primary-800, end: primary-950, angle: 135 }`)
+      }
     }
   }
 }

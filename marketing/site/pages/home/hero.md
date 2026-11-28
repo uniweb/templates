@@ -2,7 +2,7 @@
 type: Hero
 theme: dark
 background:
-  gradient: linear-gradient(135deg, var(--primary-800), var(--primary-950))
+  gradient: { start: primary-800, end: primary-950, angle: 135 }
 ---
 
 #> Introducing Acme
