@@ -1,5 +1,5 @@
-# How a backend started from this site begins: who may sign up, who adds each type, and who
-# reads what. In `uniweb dev`, the local backend starts from it (mock/api.js).
+# How the site's engine begins: who may sign up, who adds each type, and who reads what. The
+# engine on your machine starts from it too, the first time `uniweb dev` runs.
 #
 # Every type starts closed: only the site's owner — here the organiser — adds entries of one,
 # until a line here opens it.

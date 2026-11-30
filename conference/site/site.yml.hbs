@@ -7,14 +7,13 @@ pages: [home, programme]
 
 # Services — ask your host for an app backend: accounts, and what each attendee
 # keeps. Its address comes from the host.
+#
+# In `uniweb dev`, an engine on your machine answers it. `uniweb create` sets one up
+# for the project (`uniweb engine setup` does it later) and names it in `$devBackend`,
+# a key that is never published. With none, the site runs in development with no
+# backend, and every signed-in feature disappears rather than breaking.
 services:
   backend: true
-
-# What answers it in `uniweb dev`, where the dev server supplies the address.
-# `$`-prefixed, so it is never published: a build cannot carry it and a visitor can
-# never reach it. Delete this line and the site still works in development — it
-# simply has no backend there, and every signed-in feature disappears.
-$devBackend: ./mock/api.js
 
 build:
   prerender: true

@@ -171,7 +171,7 @@
     },
     "conference": {
       "name": "Conference",
-      "description": "A site that is also an app \u2014 sign-in, per-viewer data, and an editable programme. Ships a local backend so it runs with nothing installed.",
+      "description": "A site that is also an app \u2014 sign-in, per-viewer data, and an editable programme. It runs against an engine of its own on your machine, the Docker Developer Edition.",
       "tags": [
         "app",
         "api",

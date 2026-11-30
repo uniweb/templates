@@ -8,10 +8,7 @@
   ],
   "dependencies": {
     "foundation": {
-      "@uniweb/api": "{{version \"@uniweb/api\"}}"
-    },
-    "site": {
-      "@uniweb/api": "{{version \"@uniweb/api\"}}"
+      "@uniweb/sdk": "{{version \"@uniweb/sdk\"}}"
     }
   }
 }

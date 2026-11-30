@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { SafeHtml, H2, H3 } from '@uniweb/kit'
-import { useRecords, useEntity, useEntityWriter, useSession, createEntity, SignedIn } from '@uniweb/api'
+import { useEntities, useEntity, useEntityWriter, useMayCreate, useSession, createEntity, mayDo, SignedIn } from '@uniweb/sdk'
 
 /**
  * The conference programme — the whole point of this template.
@@ -11,7 +11,7 @@ import { useRecords, useEntity, useEntityWriter, useSession, createEntity, Signe
  * |---|---|
  * | no app backend at all, or nobody signed in | the authored programme — what a static site serves |
  * | an attendee | the live programme, read-only, and their own check-ins |
- * | the organiser | the same, plus editing and reordering |
+ * | the organiser | the same, plus adding tracks, editing and reordering |
  *
  * Nothing here asks *which deployment am I on*. It asks what the data layer says,
  * and the data layer answers from the site's own config.
@@ -25,9 +25,9 @@ export default function Programme({ content, params }) {
   // signed in" into an error state a visitor has to read.
   //
   // ⭐ A signed-out visitor gets the AUTHORED programme, which is the published
-  // one and is complete. Signing in swaps it for the live records. That also makes
+  // one and is complete. Signing in swaps it for the live tracks. That also makes
   // the static half meaningful on every deployment, not only on a backendless one.
-  const { status, records, refresh } = useRecords(viewer ? { schema: '@/track' } : null)
+  const { status, entities: tracks } = useEntities(viewer ? { schema: '@/track' } : null)
 
   // `absent` is NOT an empty list, and the difference decides what renders.
   // `absent` means there is no live source — no backend, or nobody signed in — so
@@ -43,13 +43,24 @@ export default function Programme({ content, params }) {
       </Frame>
     )
   }
-  if (records.length === 0) return <Frame content={content}><p className="opacity-60">{params.emptyMessage}</p></Frame>
+  // ⭐ A new engine holds no tracks: the organiser adds the first one here.
+  if (tracks.length === 0) {
+    return (
+      <Frame content={content}>
+        <p className="opacity-60">{params.emptyMessage}</p>
+        <AddTrack />
+      </Frame>
+    )
+  }
 
+  // ⭐ No refresh after a write, here or below: every write reads again what it changed, so
+  // each track, its sessions and the list redraw by themselves.
   return (
     <Frame content={content}>
-      {records.map((track) => (
-        <Track key={track.uuid} track={track} onChanged={refresh} />
+      {tracks.map((track) => (
+        <Track key={track.uuid} track={track} />
       ))}
+      <AddTrack />
     </Frame>
   )
 }
@@ -98,7 +109,45 @@ function Authored({ content, bare = false }) {
   return bare ? body : <Frame content={content}>{body}</Frame>
 }
 
-function Track({ track, onChanged }) {
+/**
+ * ⭐ A new track, for whoever may add one: here the organiser, since `blueprint.yml` leaves
+ * `@/track` closed to everyone but the site's owner. Ask the engine, not a role —
+ * `useMayCreate` answers `now` only for a viewer whose create will succeed, under the name
+ * asked (`@/track`), whatever scope the foundation is registered under.
+ */
+function AddTrack() {
+  const { types } = useMayCreate({ schemas: ['@/track'] })
+  const [busy, setBusy] = useState(false)
+  if (types['@/track'] !== 'now') return null
+  return (
+    <form
+      className="flex flex-wrap items-center gap-2 rounded-[var(--radius-lg)] border border-dashed border-[var(--border)] p-4"
+      onSubmit={async (event) => {
+        event.preventDefault()
+        const form = event.currentTarget
+        const fields = new FormData(form)
+        setBusy(true)
+        try {
+          await createEntity({
+            schema: '@/track',
+            items: [{ section: 'identity', data: { name: fields.get('name'), summary: fields.get('summary') || '' } }],
+          })
+          form.reset()
+        } finally {
+          setBusy(false)
+        }
+      }}
+    >
+      <input name="name" required placeholder="Track name" className="grow rounded border border-[var(--border)] px-2 py-1" />
+      <input name="summary" placeholder="Summary" className="grow rounded border border-[var(--border)] px-2 py-1" />
+      <button type="submit" disabled={busy} className="rounded bg-[var(--primary)] px-3 py-1 text-white">
+        Add track
+      </button>
+    </form>
+  )
+}
+
+function Track({ track }) {
   // ⚠️ A listed record is a SUMMARY — its brief, and no items. The sessions are the
   // track's items, so they are read from the track itself; each carries `section`,
   // its section's name, which is how the list below finds them.
@@ -111,11 +160,11 @@ function Track({ track, onChanged }) {
   // calls the write anyway is refused there. Showing the controls to the wrong person
   // would be untidy; relying on hiding them would be a security model made of CSS.
   //
-  // ⭐ Ask the track, not the viewer: `can_edit` is the backend's own answer for this
-  // viewer and this entity — yes for the organiser whose track it is, no for an
-  // attendee. ⛔ Not a role: which roles a session carries is the backend's to decide,
-  // and `viewer.workspace` is the same for every member.
-  const mayEdit = entity?.can_edit === true
+  // ⭐ Ask the track, not the viewer: `mayDo(entity, 'edit')` reads the engine's own
+  // answer for this viewer and this entry — `now` for the organiser whose track it is,
+  // `no` for an attendee. ⛔ Not a role: which roles a session carries is the engine's
+  // to decide.
+  const mayEdit = entity ? mayDo(entity, 'edit') === 'now' : false
 
   return (
     <article className="rounded-[var(--radius-lg)] border border-[var(--border)] p-5">
@@ -147,7 +196,6 @@ function Track({ track, onChanged }) {
                   // one directly before it is where it already is, so the obvious
                   // version is a silent no-op. `'first'` when there is no such item.
                   target={index > 1 ? { after: sessions[index - 2].id } : 'first'}
-                  onChanged={onChanged}
                 />
               )}
             </SignedIn>
@@ -155,9 +203,9 @@ function Track({ track, onChanged }) {
         ))}
       </ol>
 
-      <SignedIn>{mayEdit && <AddSession writer={writer} onChanged={onChanged} />}</SignedIn>
+      <SignedIn>{mayEdit && <AddSession writer={writer} />}</SignedIn>
 
-      {writer.conflict && (
+      {writer.error?.kind === 'conflict' && (
         // ⭐ A conflict is reported, never resolved. Someone else changed this while
         // it was on screen, and only a person can decide what that means — a retry
         // would "succeed" by overwriting a change nobody looked at.
@@ -169,7 +217,7 @@ function Track({ track, onChanged }) {
   )
 }
 
-function SessionControls({ writer, item, canMoveUp, target, onChanged }) {
+function SessionControls({ writer, item, canMoveUp, target }) {
   const [editing, setEditing] = useState(false)
 
   const save = async (event) => {
@@ -183,7 +231,6 @@ function SessionControls({ writer, item, canMoveUp, target, onChanged }) {
       speaker: form.get('speaker'),
     })
     setEditing(false)
-    onChanged()
   }
 
   if (editing) {
@@ -206,10 +253,7 @@ function SessionControls({ writer, item, canMoveUp, target, onChanged }) {
         // sequence numbers is how a programme ends up in an order neither chose.
         <button
           type="button"
-          onClick={async () => {
-            await writer.move(item.id, target)
-            onChanged()
-          }}
+          onClick={() => writer.move(item.id, target)}
           className="opacity-70 hover:opacity-100"
           title="Move up"
         >
@@ -218,10 +262,7 @@ function SessionControls({ writer, item, canMoveUp, target, onChanged }) {
       )}
       <button
         type="button"
-        onClick={async () => {
-          await writer.remove(item.id)
-          onChanged()
-        }}
+        onClick={() => writer.remove(item.id)}
         className="opacity-70 hover:opacity-100"
       >
         Remove
@@ -230,24 +271,23 @@ function SessionControls({ writer, item, canMoveUp, target, onChanged }) {
   )
 }
 
-function AddSession({ writer, onChanged }) {
+function AddSession({ writer }) {
   return (
     <form
       className="mt-4 flex items-center gap-2 border-t border-[var(--border)] pt-4"
       onSubmit={async (event) => {
         event.preventDefault()
-        const form = new FormData(event.currentTarget)
-        await writer.create(
-          { title: form.get('title'), speaker: form.get('speaker') },
-          { section: 'sessions', position: 'last' },
-        )
-        event.currentTarget.reset()
-        onChanged()
+        // ⚠️ Take the form before the first `await`: React empties `event.currentTarget`
+        // once the handler has returned, so after it there is no form to reset.
+        const form = event.currentTarget
+        const fields = new FormData(form)
+        await writer.create({ title: fields.get('title'), speaker: fields.get('speaker') }, { section: 'sessions' })
+        form.reset()
       }}
     >
       <input name="title" required placeholder="Session title" className="grow rounded border border-[var(--border)] px-2 py-1" />
       <input name="speaker" placeholder="Speaker" className="w-40 rounded border border-[var(--border)] px-2 py-1" />
-      <button type="submit" disabled={writer.status === 'saving'} className="rounded bg-[var(--primary)] px-3 py-1 text-white">
+      <button type="submit" disabled={writer.status === 'working'} className="rounded bg-[var(--primary)] px-3 py-1 text-white">
         Add session
       </button>
     </form>
@@ -266,8 +306,8 @@ function CheckIn({ session }) {
   const { viewer } = useSession()
   // `mine`: the viewer's own record — the one to write to, even on a service that lets
   // members read each other's.
-  const { records, refresh } = useRecords(viewer ? { schema: '@/attendance', scope: 'mine' } : null)
-  const mine = records[0]
+  const { entities } = useEntities(viewer ? { schema: '@/attendance', scope: 'mine' } : null)
+  const mine = entities[0]
   // The check-ins are the record's items — read from the record, as a track's are.
   const { entity: attendance } = useEntity(mine ? { schema: '@/attendance', uuid: mine.uuid } : null)
   const writer = useEntityWriter(mine ? { schema: '@/attendance', uuid: mine.uuid } : null)
@@ -298,18 +338,12 @@ function CheckIn({ session }) {
           schema: '@/attendance',
           items: [{ section: 'identity', data: { note: 'My conference' } }],
         })
-        await refresh()
-        setBusy(false)
         return
       }
       // ⚠️ `section` is required, and it is the whole point here: `checkins` is the
       // section declared `append_only`. An item that lands anywhere else is stored
       // happily and is NOT tamper-evident.
-      await writer.create(
-        { session: String(session.id), at: new Date().toISOString() },
-        { section: 'checkins', position: 'last' },
-      )
-      await refresh()
+      await writer.create({ session: String(session.id), at: new Date().toISOString() }, { section: 'checkins' })
     } finally {
       setBusy(false)
     }
