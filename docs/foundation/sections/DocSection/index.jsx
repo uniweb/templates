@@ -1,12 +1,15 @@
 import React from 'react'
-import { H1, P, Span, Link, Render, Code, Mermaid, EnlargeableImage, cn, useVersion, useWebsite } from '@uniweb/kit'
+import { H1, P, Span, Link, Render, SequenceElement, Mermaid, EnlargeableImage, cn, useVersion, useWebsite } from '@uniweb/kit'
 
-/** A fence in the body: a ```mermaid one is drawn as a diagram, any other is code. */
-function Fence({ element: { text, attrs } }) {
-  return attrs?.language === 'mermaid' ? (
-    <Mermaid source={text} />
+/**
+ * A fence in the body: a ```mermaid one is drawn as a diagram, any other as kit
+ * draws code — with the title and the lines to highlight its fence gives.
+ */
+function Fence({ element, block }) {
+  return element.attrs?.language === 'mermaid' ? (
+    <Mermaid source={element.text} />
   ) : (
-    <Code content={text} language={attrs?.language} />
+    <SequenceElement element={element} block={block} />
   )
 }
 
