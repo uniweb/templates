@@ -31,13 +31,12 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
         with:
-          version: 11
+          version: 12
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          # Must be >= 22: pnpm 11 imports node:sqlite, which Node 20 does not
-          # have. Bump this in step with the pnpm version above.
+          # The framework's floor (>= 22.12), which every project made here has.
           node-version: '22'
 
       - name: Lint templates
@@ -139,8 +138,11 @@ jobs:
             fi
 
             # The CLI that carries this release, with the local template path:
-            # it detects format 2, scaffolds the structure, overlays the content
-            npx "uniweb@$UNIWEB_CLI" create "$WORK_DIR" --template "./$template" --no-git
+            # it detects format 2, scaffolds the structure, overlays the content.
+            # A solution template would get an engine of its own, which takes a sign-in:
+            # without --no-engine, every run from 2026-11-28 to 2026-12-06 waited for one
+            # at `conference` and stopped. A demo shows the pages anyone sees, with no engine.
+            npx "uniweb@$UNIWEB_CLI" create "$WORK_DIR" --template "./$template" --no-git --no-engine
 
             cd "$WORK_DIR"
 
