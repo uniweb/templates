@@ -1,6 +1,13 @@
 import React, { useState, useMemo } from 'react'
 import { cn, Link, H2, H3, P, stripTags } from '@uniweb/kit'
 import { formatReference, CiteButton, DoiLink, AuthorList } from '@uniweb/scholar'
+import apa from '@uniweb/scholar/styles/apa'
+import chicago from '@uniweb/scholar/styles/chicago'
+import ieee from '@uniweb/scholar/styles/ieee'
+import mla from '@uniweb/scholar/styles/mla'
+
+// The styles `citationStyle` names. `detailed` is none of them: it is this section's own layout.
+const STYLES = { apa, mla, chicago, ieee }
 
 /**
  * PublicationList Component
@@ -79,14 +86,11 @@ function PublicationCard({ pub, citationStyle, showType, showCiteButton }) {
   )
 
   // Format citation using scholar
-  const formattedCitation = useMemo(() => {
-    if (citationStyle === 'detailed') return null
-    try {
-      return formatReference(scholarPub, { style: citationStyle })
-    } catch {
-      return null
-    }
-  }, [scholarPub, citationStyle])
+  const style = STYLES[citationStyle]
+  const formattedCitation = useMemo(
+    () => (style ? formatReference(scholarPub, { style }) : null),
+    [scholarPub, style]
+  )
 
   return (
     <article className="py-4 border-b border-border last:border-b-0">
@@ -144,7 +148,7 @@ function PublicationCard({ pub, citationStyle, showType, showCiteButton }) {
             {showCiteButton && (
               <CiteButton
                 publication={scholarPub}
-                styles={['apa', 'mla', 'chicago', 'bibtex']}
+                styles={[apa, mla, chicago, 'bibtex']}
                 label="Cite"
               />
             )}
