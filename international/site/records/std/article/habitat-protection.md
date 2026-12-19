@@ -4,7 +4,7 @@ brief:
   excerpt: New corridors connect fragmented bamboo forests across mountain ranges.
   date: 2024-01-15
   tags: [habitat, sichuan, conservation]
-  image: https://images.unsplash.com/photo-1564349683136-77e08dba1ef3?w=800&h=400&fit=crop
+  image: https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?w=800&h=400&fit=crop
 ---
 
 Our latest initiative in Sichuan province has successfully established three new wildlife corridors connecting previously isolated bamboo forests. These corridors are critical for allowing pandas to move between territories, find mates, and access diverse bamboo species.
