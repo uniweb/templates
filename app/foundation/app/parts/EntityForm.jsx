@@ -21,7 +21,8 @@ import { Problem, Unanswered } from './States.jsx'
 export default function EntityForm({ schema, uuid, given, submit, onSaved }) {
   const entry = useEntityForm({ schema, uuid })
   if (!entry.form) return <Unanswered read={entry} />
-  return <Fields entry={entry} given={given} submit={submit} onSaved={onSaved} />
+  // Another entry is another form: nothing typed for one is kept for the next.
+  return <Fields key={uuid} entry={entry} given={given} submit={submit} onSaved={onSaved} />
 }
 
 function Fields({ entry, given = {}, submit, onSaved }) {
