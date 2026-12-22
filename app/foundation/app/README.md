@@ -1,6 +1,6 @@
 # The app
 
-The site's signed-in part. An author sees it as one section, `MembersArea`, on the one page that says `subroutes: true`. The section reads its title, its text and its words from the page, and hands them to `App.jsx` as ordinary props. From there on this is a React app like any other: nothing in this folder knows what a section or a page is.
+The site's signed-in part. An author sees one section, of type `MembersArea`, on the one page that says `subroutes: true`. The section type takes that section's title, text and words, and hands them to `App.jsx` as ordinary props. From there on this is a React app like any other: nothing in this folder knows what a section or a page is.
 
 | | |
 |---|---|

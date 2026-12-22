@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react'
 
 const Words = createContext({})
 
-/** Gives the app its words, which the section reads from the page (sections/MembersArea). */
+/** Gives the app its words, which its section type takes from the page (sections/MembersArea). */
 export const WordsProvider = Words.Provider
 
 /** One group of the app's words: `useWords('repairs').title`. */
