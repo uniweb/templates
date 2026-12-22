@@ -1,0 +1,13 @@
+# What the workshop tells everyone. The staff write one in the app, and visitors read it on the home
+# page, through the public query in the site's blueprint.yml.
+name: workshop-notice
+label: Notice
+plural: Notices
+icon: lu-megaphone
+description: A short notice for everyone who visits the site.
+sort_date: date
+
+fields:
+  title: { type: string, label: Title, required: true, max_length: 120 }
+  date: { type: date, label: Date, required: true }
+  message: { type: text, label: Message, required: true, max_length: 1000 }

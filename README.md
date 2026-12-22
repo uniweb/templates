@@ -23,6 +23,7 @@ See the templates in action: **[View all demos](https://uniweb.github.io/templat
 | business-docs | [Live Demo](https://uniweb.github.io/templates/business-docs/) | Invoices, statements of work and an engagement report, exportable to Excel |
 | paste | [Live Demo](https://uniweb.github.io/templates/paste/) | Bring an existing React design into Uniweb by pasting it in |
 | services | [Live Demo](https://uniweb.github.io/templates/services/) | A local-services site built around a request-a-quote form |
+| app | [Live Demo](https://uniweb.github.io/templates/app/) | A web app to start from: a repair workshop's public site, the app its members sign in to, and the staff's side of it (the demo has no engine, so it shows the public pages) |
 | conference | [Live Demo](https://uniweb.github.io/templates/conference/) | A conference programme that becomes a web app, with sign-in, when the site has a backend |
 
 ## Quick Start
@@ -73,7 +74,9 @@ pnpm dev
 
 **Services** — A site for a local trade, such as a plumber or an electrician, built around a quote request form. The form is content, not code: a `yaml:form` block the author designs, drawn by one section type.
 
-**Conference** — A conference programme that works as a static site and becomes a web app when the site has a backend: attendees sign in and record the sessions they attend, and organisers edit and reorder the programme in place. Ships a local backend, so it runs with nothing installed.
+**App** — A web app to start from, in one project with its public site. A repair workshop's visitors read its pages and notices, its members send in repairs and follow them, and its staff answer them and write the notices. The app is one section type on one page that owns the addresses below it, and behind it a React application in plain components, fetched when someone opens it. `uniweb create` gives the project an Application Engine of its own, which runs on your machine in Docker or Apple's `container`; without one, its public pages work as a static site.
+
+**Conference** — A conference programme that works as a static site and becomes a web app when the site has an Application Engine: attendees sign in and record the sessions they attend, and organisers edit and reorder the programme in place, on the site's own pages. `uniweb create` gives the project an engine of its own, as it does for App.
 
 ## Template Format
 

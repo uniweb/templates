@@ -169,9 +169,20 @@
         "trades"
       ]
     },
+    "app": {
+      "name": "App",
+      "description": "A web app to start from: a repair workshop's public site, the app its members sign in to, and the staff's side of it, in one project on the site's Application Engine",
+      "tags": [
+        "web-app",
+        "members",
+        "sign-in",
+        "application-engine",
+        "forms"
+      ]
+    },
     "conference": {
       "name": "Conference",
-      "description": "A site that is also an app \u2014 sign-in, per-viewer data, and an editable programme. It runs against an engine of its own on your machine, the Docker Developer Edition.",
+      "description": "A site that is also an app \u2014 sign-in, per-viewer data, and an editable programme. It runs against an engine of its own on your machine, the Application Engine's Developer Edition.",
       "tags": [
         "app",
         "api",

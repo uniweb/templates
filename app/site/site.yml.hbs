@@ -1,0 +1,18 @@
+name: The Mending Room
+description: A neighbourhood repair workshop, and the app its members send repairs in with.
+tags: [local-business, professional-services]
+favicon: /favicon.svg
+defaultLanguage: en
+foundation: foundation
+
+pages: [home, questions, members]
+
+services:
+  # The site's Application Engine: its members' accounts, and what they and the staff write.
+  # On your machine `uniweb create` sets one up; on Uniweb hosting the first publish does.
+  backend: true
+  # What visitors read of it: the workshop's notices, which blueprint.yml opens to them.
+  records: true
+
+build:
+  prerender: true

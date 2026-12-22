@@ -1,0 +1,2 @@
+# The notices visitors read: the ones the staff write in the app, and any kept in records/.
+notices: { schema: '@/workshop-notice', sort: date desc, limit: 3 }

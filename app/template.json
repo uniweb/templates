@@ -1,0 +1,10 @@
+{
+  "name": "App",
+  "format": 2,
+  "components": ["Header", "Hero", "Steps", "Notices", "Text", "MembersArea", "Footer"],
+  "dependencies": {
+    "foundation": {
+      "@uniweb/sdk": "{{version \"@uniweb/sdk\"}}"
+    }
+  }
+}

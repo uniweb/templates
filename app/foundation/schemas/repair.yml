@@ -1,0 +1,30 @@
+# Something a member sends in to be mended. It is theirs: nobody else changes it, and the staff read
+# every one (the site's blueprint.yml).
+name: repair
+label: Repair
+plural: Repairs
+icon: lu-wrench
+description: Something a member asks the workshop to mend.
+
+sections:
+  # The brief is what a list shows of a repair, and what a reply shows of the repair it is about.
+  brief:
+    brief: true
+    fields:
+      # `translatable: false`: a member writes in their own words, and nobody translates them.
+      item: { type: string, label: What is it?, required: true, max_length: 80, translatable: false }
+      kind:
+        type: string
+        label: Kind
+        required: true
+        enum:
+          - { value: electrical, label: Lamps and electricals }
+          - { value: clothes, label: Clothes and fabric }
+          - { value: furniture, label: Furniture }
+          - { value: bikes, label: Bikes }
+          - { value: other, label: Something else }
+
+  details:
+    fields:
+      problem: { type: text, label: What's wrong with it?, required: true, max_length: 2000, translatable: false }
+      photo: { type: image, label: A photo, mime_types: ['image/*'], max_size: 10000000 }

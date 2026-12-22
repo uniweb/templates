@@ -1,0 +1,23 @@
+colors:
+  primary: "#2d4a8c"    # indigo cloth
+  accent: "#e5a100"     # marigold thread
+  neutral: slate
+
+fonts:
+  import:
+    - url: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap"
+  heading: "Bricolage Grotesque, system-ui, sans-serif"
+  body: "Bricolage Grotesque, system-ui, sans-serif"
+
+contexts:
+  light:
+    section: "#ffffff"
+  medium:
+    section: primary-50
+    border: primary-200
+  dark:
+    section: primary-900
+
+appearance:
+  default: light
+  schemes: [light]

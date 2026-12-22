@@ -1,0 +1,24 @@
+# What the workshop answers about a repair: where it stands, and a message.
+#
+# It is a type of its own because someone else writes it. Kept on the repair, the status would be the
+# member's to change, as the rest of their repair is. So where a repair stands is its latest reply's.
+name: repair-reply
+label: Reply
+plural: Replies
+icon: lu-message-square
+description: The workshop's reply about a repair, with where it stands.
+
+fields:
+  # Whoever may read the repair may read its replies, so a member reads the ones about theirs.
+  repair: { ref: '@/repair', label: Repair, required: true, readable_with: read }
+  status:
+    type: string
+    label: Where it stands
+    required: true
+    enum:
+      - { value: bring-in, label: Bring it in }
+      - { value: mending, label: On the bench }
+      - { value: ready, label: Ready to collect }
+      - { value: collected, label: Collected }
+      - { value: beyond-repair, label: Can't be mended }
+  message: { type: text, label: Message, max_length: 2000, translatable: false }
