@@ -79,7 +79,7 @@ pnpm dev
 ## Customization
 
 - **Add a course** — create a new folder under `pages/` with modules and lessons inside
-- **Add a lesson** — create a folder with `page.yml` + `1-lesson.md` using `type: Lesson`
+- **Add a lesson** — create a folder with `page.yml` + `lesson.md` using `type: Lesson`
 - **Switch lesson type** — add a `yaml:quiz`, `yaml:requirements`, or `yaml:rubric` block to the markdown
 - **Theme** — edit `theme.yml` to change colors, fonts, and appearance
 - **Grading API** — replace the `setTimeout` simulation in `CodeChallengeContent.jsx` and `OpenEndedContent.jsx` with real API calls
