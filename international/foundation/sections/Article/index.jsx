@@ -1,4 +1,4 @@
-import { useWebsite, Article as ArticleBody } from '@uniweb/kit'
+import { Article as ArticleBody, DateText } from '@uniweb/kit'
 
 /**
  * The body without a first heading that only repeats the article's title.
@@ -26,7 +26,6 @@ function withoutRepeatedTitle(doc, title) {
 function Article({ content, params }) {
   const article = content.data.article
   const { showImage, showDate, showTags } = params
-  const { website } = useWebsite()
 
   if (!article) {
     return (
@@ -43,30 +42,6 @@ function Article({ content, params }) {
   // is the markdown body as ProseMirror JSON.
   const { title, excerpt, date, image, tags } = article.brief || {}
   const articleContent = article.body?.content
-
-  // Get locale-aware date formatting.
-  // A date written as `2026-05-28` is a calendar day, not an instant: JavaScript
-  // reads it as midnight UTC, so formatting it in the visitor's zone showed the
-  // day before anywhere west of UTC. Such a date is formatted in UTC; a date with
-  // a time keeps the visitor's zone.
-  const formatDate = (dateStr) => {
-    if (!dateStr) return null
-    const locale = website.getActiveLocale()
-    const localeMap = {
-      en: 'en-US',
-      es: 'es-ES',
-      fr: 'fr-FR',
-    }
-    const dayOnly = /^\d{4}-\d{2}-\d{2}$/.test(dateStr)
-    return new Date(dateStr).toLocaleDateString(localeMap[locale] || 'en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      ...(dayOnly && { timeZone: 'UTC' }),
-    })
-  }
-
-  const formattedDate = formatDate(date)
 
   return (
     <article className="py-16 px-4">
@@ -96,9 +71,9 @@ function Article({ content, params }) {
           )}
 
           {/* Date */}
-          {showDate && formattedDate && (
+          {showDate && date && (
             <div className="text-subtle">
-              <time dateTime={date}>{formattedDate}</time>
+              <DateText value={date} />
             </div>
           )}
         </header>

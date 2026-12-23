@@ -1,5 +1,5 @@
-import { SubrouteLink } from '@uniweb/kit'
-import Day from '../../components/Day.jsx'
+import { DateText, SubrouteLink } from '@uniweb/kit'
+import { nameOf } from '@uniweb/sdk'
 import Progress from './Progress.jsx'
 
 /** Repairs, each leading to its own screen. The staff's are named by who sent them in. */
@@ -14,8 +14,8 @@ export default function RepairList({ repairs, replies }) {
           >
             <span>
               <span className="block text-lg font-semibold text-heading group-hover:text-link">{brief.item}</span>
-              {owner?.brief?.display_name && `${owner.brief.display_name}, `}
-              <Day value={created_at} />
+              {nameOf(owner) && `${nameOf(owner)}, `}
+              <DateText value={created_at} />
             </span>
             <Progress replies={replies.to(uuid)} />
           </SubrouteLink>

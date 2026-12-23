@@ -1,7 +1,6 @@
-import { SubrouteLink } from '@uniweb/kit'
+import { DateText, SubrouteLink } from '@uniweb/kit'
 import { useEntities } from '@uniweb/sdk'
 import { button } from '../../components/button.js'
-import Day from '../../components/Day.jsx'
 import Screen from '../parts/Screen.jsx'
 import { Message, Unanswered } from '../parts/States.jsx'
 import { NOTICE } from '../types.js'
@@ -28,7 +27,7 @@ export default function Notices() {
           <li key={uuid}>
             <SubrouteLink to={`/notices/${uuid}`} className="group block py-5 text-body no-underline">
               <span className="block text-lg font-semibold text-heading group-hover:text-link">{brief.title}</span>
-              <Day value={brief.date} />
+              <DateText value={brief.date} />
               {disabled && `, ${t.down}`}
             </SubrouteLink>
           </li>

@@ -1,4 +1,4 @@
-import { Link, useWebsite, H2, P } from '@uniweb/kit'
+import { DateText, Link, H2, P } from '@uniweb/kit'
 
 /**
  * ArticleList Component
@@ -10,33 +10,10 @@ function ArticleList({ content, params, block }) {
   const { title, subtitle, paragraphs } = content
   const articles = content.data.articles || []
   const { columns, showExcerpt, showDate } = params
-  const { website } = useWebsite()
 
   const gridCols = {
     2: 'md:grid-cols-2',
     3: 'md:grid-cols-3',
-  }
-
-  // Get locale-aware date formatting.
-  // A date written as `2026-05-28` is a calendar day, not an instant: JavaScript
-  // reads it as midnight UTC, so formatting it in the visitor's zone showed the
-  // day before anywhere west of UTC. Such a date is formatted in UTC; a date with
-  // a time keeps the visitor's zone.
-  const formatDate = (dateStr) => {
-    if (!dateStr) return null
-    const locale = website.getActiveLocale()
-    const localeMap = {
-      en: 'en-US',
-      es: 'es-ES',
-      fr: 'fr-FR',
-    }
-    const dayOnly = /^\d{4}-\d{2}-\d{2}$/.test(dateStr)
-    return new Date(dateStr).toLocaleDateString(localeMap[locale] || 'en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      ...(dayOnly && { timeZone: 'UTC' }),
-    })
   }
 
   return (
@@ -66,7 +43,6 @@ function ArticleList({ content, params, block }) {
                 article={article}
                 showExcerpt={showExcerpt}
                 showDate={showDate}
-                formatDate={formatDate}
               />
             ))}
           </div>
@@ -86,15 +62,13 @@ function MaybeLink({ href, className, children }) {
 /**
  * Individual article card
  */
-function ArticleCard({ article, showExcerpt, showDate, formatDate }) {
+function ArticleCard({ article, showExcerpt, showDate }) {
   const { title, excerpt, date, image, tags } = article
 
   // The page that shows this one article, as the framework links it — `$route` is filled
   // for every record whose query has such a page. Never rebuild it here; with none, the
   // card shows without a link.
   const articleUrl = article.$route
-
-  const formattedDate = formatDate(date)
 
   return (
     <article className="bg-card rounded-xl shadow-sm border border-border/50 overflow-hidden hover:shadow-md transition-shadow">
@@ -137,9 +111,9 @@ function ArticleCard({ article, showExcerpt, showDate, formatDate }) {
         )}
 
         {/* Date */}
-        {showDate && formattedDate && (
+        {showDate && date && (
           <div className="text-sm text-subtle">
-            <time dateTime={date}>{formattedDate}</time>
+            <DateText value={date} dateStyle="medium" />
           </div>
         )}
       </div>

@@ -1,4 +1,4 @@
-import { useEntities } from '@uniweb/sdk'
+import { nameOf, useEntities } from '@uniweb/sdk'
 import { REPAIR } from '../types.js'
 
 /**
@@ -8,6 +8,6 @@ import { REPAIR } from '../types.js'
  */
 export default function Sender({ repair }) {
   const { entities } = useEntities({ schema: REPAIR, all: true })
-  const name = entities.find(({ uuid }) => uuid === repair)?.owner?.brief?.display_name
+  const name = nameOf(entities.find(({ uuid }) => uuid === repair)?.owner)
   return name ? <>{name}, </> : null
 }

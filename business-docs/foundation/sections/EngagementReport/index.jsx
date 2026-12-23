@@ -1,10 +1,11 @@
 import { useMemo } from 'react'
+import { formatDate } from '@uniweb/kit'
 import { useDocumentOutput } from '@uniweb/press'
 import { H1, Paragraph, Table, TextRun, Tr, Td } from '@uniweb/press/docx'
 import { useFilteredEngagement } from '../../hooks/useFilteredEngagement.js'
 import { useReportSource } from '#components/query-context.jsx'
 import { computeInvoiceTotals } from '#utils/compute-totals.js'
-import { formatCurrency, formatDate, formatDateRange } from '#utils/format.js'
+import { formatCurrency } from '#utils/format.js'
 
 /**
  * EngagementReport — filtered report across invoices or SOWs.
@@ -39,6 +40,7 @@ export default function EngagementReport({ content, params, block }) {
   const locale = defaults.locale || 'en-CA'
   const fmtMoney = (n) => formatCurrency(n, { currency, locale })
   const fmtDate = (d) => formatDate(d, { locale })
+  const fmtPeriod = (period) => formatDate(period?.from, { until: period?.to, locale })
 
   const [source] = useReportSource(params?.records)
   const isInvoices = source !== 'sows'
@@ -79,7 +81,7 @@ export default function EngagementReport({ content, params, block }) {
               r.number,
               r.issued || '',
               r.client?.organization || '',
-              r.period ? formatDateRange(r.period, { locale }) : '',
+              fmtPeriod(r.period),
               r.status || '',
               r.currency || currency,
               r._totals?.subtotal ?? 0,
@@ -131,7 +133,7 @@ export default function EngagementReport({ content, params, block }) {
           r.number,
           fmtDate(r.issued),
           r.client?.organization || '',
-          r.period ? formatDateRange(r.period, { locale }) : '',
+          fmtPeriod(r.period),
           r.status,
           fmtMoney(r._totals?.total ?? 0),
           r.sow_ref || '',

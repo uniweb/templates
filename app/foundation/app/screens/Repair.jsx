@@ -1,8 +1,7 @@
 import { useState } from 'react'
-import { useSubroute } from '@uniweb/kit'
+import { DateText, useSubroute } from '@uniweb/kit'
 import { deleteEntity, mayDo, useEntity } from '@uniweb/sdk'
 import { button } from '../../components/button.js'
-import Day from '../../components/Day.jsx'
 import EntityForm from '../parts/EntityForm.jsx'
 import Progress from '../parts/Progress.jsx'
 import Screen from '../parts/Screen.jsx'
@@ -52,7 +51,7 @@ export default function Repair({ id, staff }) {
         <div className="max-w-[62ch]">
           <p className="text-subtle">
             {staff && <Sender repair={id} />}
-            {kinds[brief.kind]}, <Day value={entity.hydrated.entity.created_at} />
+            {kinds[brief.kind]}, <DateText value={entity.hydrated.entity.created_at} />
           </p>
           {/* What a member wrote is text, never markup. */}
           <p className="mt-4 whitespace-pre-line text-lg text-body">{details.problem}</p>
@@ -76,7 +75,7 @@ function Replies({ replies }) {
     <ol className="mt-4 grid max-w-[62ch] list-none gap-6 p-0">
       {replies.map(({ $uuid, $created, status, message }) => (
         <li key={$uuid}>
-          <span className="font-semibold text-heading">{labels[status]}</span>, <Day value={$created} className="text-subtle" />
+          <span className="font-semibold text-heading">{labels[status]}</span>, <DateText value={$created} className="text-subtle" />
           {message && <p className="mt-1 whitespace-pre-line text-body">{message}</p>}
         </li>
       ))}

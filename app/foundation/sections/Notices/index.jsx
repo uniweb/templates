@@ -1,5 +1,4 @@
-import { H2 } from '@uniweb/kit'
-import Day from '../../components/Day.jsx'
+import { DateText, H2 } from '@uniweb/kit'
 
 /**
  * The latest notices, for everyone. The page's query brings them, the staff's from the engine and
@@ -15,7 +14,7 @@ export default function Notices({ content }) {
       <ul className="mt-8 list-none divide-y divide-border p-0">
         {notices.map(({ title, date, message }) => (
           <li key={`${date} ${title}`} className="grid gap-x-10 gap-y-1 py-6 md:grid-cols-[12rem_1fr]">
-            <Day value={date} className="text-subtle" />
+            <DateText value={date} className="text-subtle" />
             <div className="max-w-[62ch]">
               <h3 className="text-xl font-semibold text-heading">{title}</h3>
               <p className="mt-1 whitespace-pre-line text-body">{message}</p>
