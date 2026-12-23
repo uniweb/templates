@@ -11,11 +11,11 @@ import { LABELS } from './labels.js'
 const App = onDemand(() => import('../../app/App.jsx'))
 
 /**
- * The site's signed-in part, as an author sees it: one section, with a title, a text and the words
- * its screens use. This reads them, hands them to the app as ordinary props, and gives it the room it
- * has on the page. Everything behind it is plain React that knows nothing of sections.
+ * The site's signed-in part, as an author sees it: one section, of type `App`, with a title, a text
+ * and the words its screens use. This reads them, hands them to the app as ordinary props, and gives
+ * it the room it has on the page. Everything behind it is plain React that knows nothing of sections.
  */
-export default function MembersArea({ content }) {
+export default function AppSection({ content }) {
   const { title, paragraphs, data } = content
 
   // A group of words the page rewrites or translates wins over the ones that come with the app.

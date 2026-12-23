@@ -1,5 +1,5 @@
 ---
-type: MembersArea
+type: App
 ---
 
 # Your repairs

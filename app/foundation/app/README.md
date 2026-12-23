@@ -1,6 +1,6 @@
 # The app
 
-The site's signed-in part. An author sees one section, of type `MembersArea`, on the one page that says `subroutes: true`. The section type takes that section's title, text and words, and hands them to `App.jsx` as ordinary props. From there on this is a React app like any other: nothing in this folder knows what a section or a page is.
+The site's signed-in part. An author sees one section, of type `App`, on the one page that says `subroutes: true`. The section type takes that section's title, text and words, and hands them to `App.jsx` as ordinary props. From there on this is a React app like any other: nothing in this folder knows what a section or a page is.
 
 | | |
 |---|---|
@@ -31,7 +31,7 @@ const repair = useEntity({ schema: REPAIR, uuid: id })
 if (repair.status !== 'ready') return <Unanswered read={repair} />
 ```
 
-**A word.** They are all in `sections/MembersArea/labels.js`, by screen. A page can also rewrite or translate any of them with a block named for its group, and no code:
+**A word.** They are all in `sections/App/labels.js`, by screen. A page can also rewrite or translate any of them with a block named for its group, and no code:
 
 ````markdown
 ```yaml:menu

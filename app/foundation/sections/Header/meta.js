@@ -8,6 +8,6 @@ export default {
   content: {
     title: 'The site’s name',
     lists: { label: 'Pages [0-1]', hint: 'A list of links' },
-    links: { label: 'The app [0-1]', hint: 'A link on its own: the members’ area. Shown only on a site with an Application Engine' },
+    links: { label: 'The app [0-1]', hint: 'A link on its own, to the app’s page. Shown only on a site with an Application Engine' },
   },
 }

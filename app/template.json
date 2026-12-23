@@ -1,7 +1,7 @@
 {
   "name": "App",
   "format": 2,
-  "components": ["Header", "Hero", "Steps", "Notices", "Text", "MembersArea", "Footer"],
+  "components": ["Header", "Hero", "Steps", "Notices", "Text", "App", "Footer"],
   "dependencies": {
     "foundation": {
       "@uniweb/sdk": "{{version \"@uniweb/sdk\"}}"

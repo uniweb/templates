@@ -6,14 +6,14 @@ const asFields = (labels) =>
 
 export default {
   family: 'app',
-  title: 'Members’ area',
+  title: 'App',
   description: 'The site’s app: members sign in, send in repairs and follow them, and the staff answer them and write the notices',
 
   // Every address below the page this is on is one of the app's screens. The page says it too.
   subroutes: true,
 
   content: {
-    title: 'What the area is, above the sign-in',
+    title: 'What the app is for, above the sign-in',
     paragraphs: 'What a member does here [0-2]',
   },
 
