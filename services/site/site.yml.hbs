@@ -13,11 +13,10 @@ index: home
 # ─────────────────────────────────────────────────────────────────────────────
 # Where the quote form sends submissions — the `submit` service.
 #
-# Until it has somewhere to send them, the form on the homepage renders DISABLED
-# with a short explanation instead of collecting answers it cannot deliver. That
-# is the intended behaviour, not a broken template: a form posting into an
-# endpoint that does not exist loses what a visitor typed and looks like it
-# worked.
+# Until it has somewhere to send them, the homepage draws no form, rather than
+# collecting answers it cannot deliver. That is the intended behaviour, not a
+# broken template: a form posting into an endpoint that does not exist loses
+# what a visitor typed and looks like it worked.
 #
 # `submit: true` asks your host for its form service, where it offers one. To
 # use an endpoint of your own instead, give its address — a relative path is
