@@ -14,8 +14,12 @@ export function Waiting() {
 }
 
 /** Something to tell the reader where content would be, with what they can do about it. */
-export function Message({ children }) {
-  return <div className="grid max-w-[52ch] justify-items-start gap-5 py-4 text-lg text-body">{children}</div>
+export function Message({ role, children }) {
+  return (
+    <div role={role} className="grid max-w-[52ch] justify-items-start gap-5 py-4 text-lg text-body">
+      {children}
+    </div>
+  )
 }
 
 /**
@@ -30,6 +34,28 @@ export function Unanswered({ read }) {
   if (read.status === 'error') return <Problem error={read.error} onRetry={read.refresh} />
   // `absent` is one answer for "not there" and "not yours", so this never says "deleted".
   return <Message>{notYours}</Message>
+}
+
+/**
+ * What shows where the app's code, or one of its screens', didn't arrive (kit's `onDemand`). Trying
+ * again brings it once the reader is back online. Loading the page does where the site has changed
+ * since they opened it, and the file they were to get is gone.
+ */
+export function DidntArrive({ retry }) {
+  const t = useWords('states')
+  return (
+    <Message role="alert">
+      {t.didntArrive}
+      <div className="flex flex-wrap gap-3">
+        <button type="button" onClick={retry} className={button.solid}>
+          {t.retry}
+        </button>
+        <button type="button" onClick={() => window.location.reload()} className={button.quiet}>
+          {t.reload}
+        </button>
+      </div>
+    </Message>
+  )
 }
 
 /** What went wrong and what to do about it, or nothing while nothing has. */

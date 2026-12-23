@@ -1,9 +1,7 @@
-import { Suspense } from 'react'
-import { Subroutes } from '@uniweb/kit'
+import { onDemand, Subroutes } from '@uniweb/kit'
 import Entrance from './sign-in/Entrance.jsx'
-import { onDemand } from './parts/onDemand.jsx'
 import Shell from './parts/Shell.jsx'
-import { Unanswered, Waiting } from './parts/States.jsx'
+import { DidntArrive, Unanswered, Waiting } from './parts/States.jsx'
 import Account from './screens/Account.jsx'
 import NewRepair from './screens/NewRepair.jsx'
 import NoSuchScreen from './screens/NoSuchScreen.jsx'
@@ -13,9 +11,10 @@ import { useStaff } from './staff/useStaff.js'
 import { useWords } from './words.js'
 
 // The staff's screens, fetched when one of the staff opens them. A member never downloads them.
-const Workbench = onDemand(() => import('./staff/Workbench.jsx'))
-const Notices = onDemand(() => import('./staff/Notices.jsx'))
-const Notice = onDemand(() => import('./staff/Notice.jsx'))
+const states = { waiting: Waiting, failed: DidntArrive }
+const Workbench = onDemand(() => import('./staff/Workbench.jsx'), states)
+const Notices = onDemand(() => import('./staff/Notices.jsx'), states)
+const Notice = onDemand(() => import('./staff/Notice.jsx'), states)
 
 /** The app: who comes in, and which screen each address shows. */
 export default function App({ title, text }) {
@@ -38,22 +37,20 @@ function Screens() {
 
   return (
     <Shell menu={menu}>
-      <Suspense fallback={<Waiting />}>
-        <Subroutes
-          routes={{
-            '/': staff ? <Workbench /> : <Repairs />,
-            '/new': <NewRepair />,
-            '/repairs/:id': <Repair staff={staff} />,
-            '/account': <Account />,
-            ...(staff && {
-              '/notices': <Notices />,
-              '/notices/new': <Notice />,
-              '/notices/:id': <Notice />,
-            }),
-          }}
-          notFound={<NoSuchScreen />}
-        />
-      </Suspense>
+      <Subroutes
+        routes={{
+          '/': staff ? <Workbench /> : <Repairs />,
+          '/new': <NewRepair />,
+          '/repairs/:id': <Repair staff={staff} />,
+          '/account': <Account />,
+          ...(staff && {
+            '/notices': <Notices />,
+            '/notices/new': <Notice />,
+            '/notices/:id': <Notice />,
+          }),
+        }}
+        notFound={<NoSuchScreen />}
+      />
     </Shell>
   )
 }

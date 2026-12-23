@@ -46,4 +46,4 @@ repairs: My repairs
 - **Ask what a person may do, never who they are.** `useMayCreate` and `mayDo` say what the engine will accept, so a screen never offers what would be refused. The engine decides either way.
 - **What a person wrote is text.** `{brief.item}` draws it. Kit's `P` and `H1` draw markup, and are for what the page's author wrote.
 - **Say every failure.** `<Problem error={…} />` words it for the reader, and `useStep` gives a button of yours the `status` and `error` the SDK's own steps have.
-- **Split the code where the people split.** `onDemand` keeps the app out of the public pages, and the staff's screens out of the members' app.
+- **Split the code where the people split.** Kit's `onDemand` keeps the app out of the public pages, and the staff's screens out of the members' app. Each is fetched when someone opens it, and `DidntArrive` in `parts/States.jsx` is what they see if it doesn't come.
