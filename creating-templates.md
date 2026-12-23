@@ -104,6 +104,7 @@ Required file at the template root. It says how to scaffold the template:
 | `components` | No | The section types the site uses; `uniweb add site --from` names them |
 | `packages` | No | Multi-package declaration (see below) |
 | `dependencies` | No | Extra dependencies to merge into scaffolded `package.json` files (see below) |
+| `engine` | When the site asks for `backend` | The oldest Application Engine release the template works with (see below) |
 
 **How the template is listed** — its `name`, `description` and `tags` — is its entry in `manifest.json`, which the `create` picker, `uniweb template list` and the release notes read. `template.json` carries no description or tags, and `node lint.mjs` keeps the two names equal. A CLI scaffolds the templates of the release it was published with, so a template declares no CLI version range.
 
@@ -136,6 +137,18 @@ Each inner object keys by package type (`foundation`, `site`, or a named package
 3. **Third-party packages used by only your template** may be pinned however you like.
 
 Run `node lint.mjs` at the repo root to validate these rules locally. CI runs the same check on every push.
+
+### The engine a web app needs
+
+A template whose site asks for its `backend` service holds code for an Application Engine, and an older engine can lack something that code uses. Name the oldest release you have run the template on, as a string:
+
+```json
+{
+  "engine": "1.12"
+}
+```
+
+It becomes `uniweb.engine` in the `package.json` of the foundation made from the template, so an older engine refuses the foundation and says which release it needs. With none, an engine takes what it can, and a member finds out what is missing. Before you name a release, run the template on an engine a developer can download (`npx uniweb engine setup`), and use the app as a member and as its owner.
 
 ### Multi-Package Templates
 
@@ -262,6 +275,7 @@ The CLI downloads and extracts tarballs on demand when users run `create --templ
 - [ ] Add the template to `manifest.json` — its `name`, `description` and `tags`
 - [ ] If using `@uniweb/*` extras, declare them with `{{version "@uniweb/X"}}` in `template.json` `dependencies`
 - [ ] If using a third-party package from `standard-deps.json`, match the canonical version
+- [ ] A web app? Name the `engine` release it needs in `template.json`, and use the app on that release as a member and as its owner
 - [ ] Test locally, from outside the clone: `npx uniweb@latest create test --template ./templates/<name>` → install → build
 - [ ] Verify no structural files are included (no `package.json`, `vite.config.js`, etc.)
 - [ ] Add the template to the table and the list in `README.md`

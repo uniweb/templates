@@ -14,6 +14,7 @@
  *     as a warning, one declared by two templates is suggested for it
  *   - A template with a sample site gives it a name, a description and tags,
  *     which is what a site card shows
+ *   - A template whose site asks for a backend names the engine release it needs
  *   - template.json says how to scaffold; the listing is manifest.json's
  *   - No foundation writes a component inside a string
  *   - No section registers one format twice, which loses the first
@@ -295,6 +296,16 @@ for (const name of templateNames) {
     continue
   }
   const text = readFileSync(file, 'utf8')
+  // Its foundation is code for an Application Engine, and an older engine can lack what the code uses.
+  // With the release named, that engine refuses the foundation and says which one it needs; with none,
+  // `app` met one that refused its blueprint alone, and signed members in to an app that saved nothing.
+  const services = text.match(/^services:[^\S\n]*(?:#.*)?\n((?:[^\S\n]+.*\n|[^\S\n]*\n|#.*\n)*)/m)?.[1] ?? ''
+  if (/^\s+backend:\s*(?!false\b)\S/m.test(services)) {
+    const { engine } = readJson(join(ROOT, name, 'template.json'), {})
+    if (typeof engine !== 'string' || !/^\d+\.\d+$/.test(engine)) {
+      errors.push(`${name}/template.json: the site asks for \`backend\`, so "engine" names the oldest Application Engine release the template was tried on, as a string: "1.12"`)
+    }
+  }
   for (const key of ['name', 'description']) {
     const value = topLevelLine(text, key)
     if (!value) errors.push(`${name}/site: site.yml needs a \`${key}:\` for the site card`)

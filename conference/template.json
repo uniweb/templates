@@ -1,6 +1,7 @@
 {
   "name": "Conference",
   "format": 2,
+  "engine": "1.5",
   "components": [
     "Header",
     "Hero",
