@@ -3,7 +3,7 @@ import { Subroutes } from '@uniweb/kit'
 import Entrance from './sign-in/Entrance.jsx'
 import { onDemand } from './parts/onDemand.jsx'
 import Shell from './parts/Shell.jsx'
-import { Waiting } from './parts/States.jsx'
+import { Unanswered, Waiting } from './parts/States.jsx'
 import Account from './screens/Account.jsx'
 import NewRepair from './screens/NewRepair.jsx'
 import NoSuchScreen from './screens/NoSuchScreen.jsx'
@@ -28,9 +28,10 @@ export default function App({ title, text }) {
 
 function Screens() {
   const t = useWords('menu')
-  const staff = useStaff()
-  if (staff === null) return <Waiting />
+  const asked = useStaff()
+  if (asked.status !== 'ready') return <Unanswered read={asked} />
 
+  const { staff } = asked
   const menu = staff
     ? { '/': t.workbench, '/notices': t.notices, '/account': t.account }
     : { '/': t.repairs, '/new': t.newRepair, '/account': t.account }
