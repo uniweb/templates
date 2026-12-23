@@ -66,6 +66,7 @@ function LessonLink({ page, active }) {
   return (
     <Link
       to={page.navigableRoute || page.route}
+      aria-current={active ? 'page' : undefined}
       className={cn(
         'w-full flex items-center gap-3 p-3 rounded-xl transition-all text-left no-underline',
         active

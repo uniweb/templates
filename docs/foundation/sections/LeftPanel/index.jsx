@@ -109,6 +109,7 @@ function NavigationTree({ items, activeRoute, collapsible, isOpen, toggle, level
               {page.hasContent ? (
                 <Link
                   to={page.route}
+                  aria-current={isCurrent ? 'page' : undefined}
                   className={cn(
                     'flex-1 rounded px-2 py-1.5 text-sm no-underline transition-colors',
                     isCurrent

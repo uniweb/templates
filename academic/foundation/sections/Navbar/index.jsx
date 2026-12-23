@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
-import { Link, useWebsite, cn, getLocaleLabel, useShortcut, useSearchPrefetch, isSearchEnabled, Span, stripTags } from '@uniweb/kit'
+import { Link, useWebsite, useActiveRoute, cn, getLocaleLabel, useShortcut, useSearchPrefetch, isSearchEnabled, Span, stripTags } from '@uniweb/kit'
 import { SearchModal, SearchButton } from '../SearchModal'
 
 /**
@@ -59,15 +59,10 @@ function Navbar({ content, params }) {
   const hasMultipleLocales = website.hasMultipleLocales()
   const shouldShowLocale = showLocale === 'always' || (showLocale === 'auto' && hasMultipleLocales)
 
-  // Get current route for active state
-  const currentRoute = website.activePage?.route || '/'
-
-  const isActive = (route) => {
-    if (route === '' || route === '/') {
-      return currentRoute === '/' || currentRoute === ''
-    }
-    return currentRoute.startsWith(route)
-  }
+  // Which item leads to the page being read, or holds it. The home page holds no other.
+  const { isActive, isActiveOrAncestor } = useActiveRoute()
+  // What the active styles say to the eye: `page` is the page being read, `true` an item that holds it
+  const currentMark = (route) => (isActive(route) ? 'page' : isActiveOrAncestor(route) ? 'true' : undefined)
 
   const NavLinks = ({ className, itemClassName, onClick }) => (
     <nav className={className}>
@@ -76,9 +71,10 @@ function Navbar({ content, params }) {
           key={i}
           href={item.route || '/'}
           onClick={onClick}
+          aria-current={currentMark(item.route || '/')}
           className={cn(
             itemClassName,
-            isActive(item.route)
+            isActiveOrAncestor(item.route || '/')
               ? 'text-primary font-semibold'
               : 'text-body hover:text-primary'
           )}
@@ -118,6 +114,7 @@ function Navbar({ content, params }) {
                   key={locale.code}
                   reload
                   href={website.getLocaleUrl(locale.code)}
+                  aria-current={locale.code === activeLocale ? 'true' : undefined}
                   className={cn(
                     'block px-4 py-2 text-sm transition-colors',
                     locale.code === activeLocale

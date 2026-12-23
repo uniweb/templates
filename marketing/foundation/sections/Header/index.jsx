@@ -6,7 +6,9 @@ function Header({ content, block }) {
   const headerRef = useRef(null)
   const scrolled = useScrolled(20)
   const { isOpen: mobileOpen, toggle: toggleMobile, close: closeMobile } = useMobileMenu()
-  const { isActiveOrAncestor } = useActiveRoute()
+  const { isActive, isActiveOrAncestor } = useActiveRoute()
+  // What the active styles say to the eye: `page` is the page being read, `true` an item that holds it
+  const currentMark = (page) => (isActive(page) ? 'page' : isActiveOrAncestor(page) ? 'true' : undefined)
 
   const nextBlockInfo = block.getNextBlockInfo()
   const isFloating = Boolean(nextBlockInfo?.underHeader)
@@ -57,7 +59,7 @@ function Header({ content, block }) {
 
             <div className="hidden lg:flex lg:items-center lg:gap-8">
               {navPages.map((page) => (
-                <Link key={page.route} href={page.navigableRoute} className={cn('text-sm font-medium transition-colors', linkClass(page))}>
+                <Link key={page.route} href={page.navigableRoute} aria-current={currentMark(page)} className={cn('text-sm font-medium transition-colors', linkClass(page))}>
                   {page.label || page.title}
                 </Link>
               ))}
@@ -67,7 +69,7 @@ function Header({ content, block }) {
               {website.locales.length > 1 && (
                 <div className="flex items-center gap-1">
                   {website.locales.map((loc) => (
-                    <Link key={loc.code} reload href={website.getLocaleUrl(loc.code)} className={cn(
+                    <Link key={loc.code} reload href={website.getLocaleUrl(loc.code)} aria-current={loc.code === website.locale ? 'true' : undefined} className={cn(
                       'px-1.5 py-0.5 text-xs font-medium rounded transition-colors uppercase',
                       loc.code === website.locale
                         ? isFloating && !scrolled && isDarkBg ? 'bg-white/20 text-white' : 'bg-primary/10 text-link'
@@ -112,7 +114,7 @@ function Header({ content, block }) {
           <div className={cn('lg:hidden absolute inset-x-0 top-full bg-section border-t border-border', scrolled && 'shadow-sm')}>
             <div className="px-4 py-4 space-y-2">
               {navPages.map((page) => (
-                <Link key={page.route} href={page.navigableRoute} className={cn(
+                <Link key={page.route} href={page.navigableRoute} aria-current={currentMark(page)} className={cn(
                   'block px-3 py-2 text-base font-medium rounded-md',
                   isActiveOrAncestor(page) ? 'text-link bg-primary/5' : 'text-body hover:text-heading hover:bg-muted'
                 )} onClick={closeMobile}>
@@ -134,7 +136,7 @@ function Header({ content, block }) {
               {website.locales.length > 1 && (
                 <div className="mt-4 pt-4 border-t border-border flex items-center gap-2 px-3">
                   {website.locales.map((loc) => (
-                    <Link key={loc.code} reload href={website.getLocaleUrl(loc.code)} className={cn(
+                    <Link key={loc.code} reload href={website.getLocaleUrl(loc.code)} aria-current={loc.code === website.locale ? 'true' : undefined} className={cn(
                       'px-2 py-1 text-sm font-medium rounded transition-colors uppercase',
                       loc.code === website.locale ? 'bg-primary/10 text-link' : 'text-body hover:text-heading hover:bg-muted'
                     )} onClick={closeMobile}>

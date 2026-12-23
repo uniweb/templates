@@ -32,7 +32,9 @@ function Header({ content, block }) {
     toggle: toggleMobileMenu,
     close: closeMobileMenu,
   } = useMobileMenu()
-  const { isActiveOrAncestor } = useActiveRoute()
+  const { isActive, isActiveOrAncestor } = useActiveRoute()
+  // What the active styles say to the eye: `page` is the page being read, `true` an item that holds it
+  const currentMark = (page) => (isActive(page) ? 'page' : isActiveOrAncestor(page) ? 'true' : undefined)
   const cartCount = useCartCount()
 
   const nextBlockInfo = block.getNextBlockInfo()
@@ -57,11 +59,11 @@ function Header({ content, block }) {
   }
 
   const getLinkStyles = (page) => {
-    const isActive = page ? isActiveOrAncestor(page) : false
+    const active = page ? isActiveOrAncestor(page) : false
     if (isFloating && !scrolled && isDarkBg) {
-      return isActive ? 'text-primary-400' : 'text-white/90 hover:text-primary-400'
+      return active ? 'text-primary-400' : 'text-white/90 hover:text-primary-400'
     }
-    return isActive
+    return active
       ? 'text-primary-600'
       : 'text-neutral-500 hover:text-primary-600'
   }
@@ -91,6 +93,7 @@ function Header({ content, block }) {
                 <Link
                   key={page.route}
                   href={page.navigableRoute}
+                  aria-current={currentMark(page)}
                   className={cn(
                     'transition-colors',
                     getLinkStyles(page)
@@ -162,6 +165,7 @@ function Header({ content, block }) {
                 <Link
                   key={page.route}
                   href={page.navigableRoute}
+                  aria-current={currentMark(page)}
                   className={cn(
                     'block px-3 py-3 text-lg font-light capitalize',
                     isActiveOrAncestor(page)

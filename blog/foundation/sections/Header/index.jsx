@@ -14,6 +14,8 @@ import { ChevronDown, Search, X } from 'lucide-react'
 function Header({ content, params, block }) {
   const { website } = useWebsite()
   const { isActive, isActiveOrAncestor } = useActiveRoute()
+  // What the active styles say to the eye: `page` is the page being read, `true` an item that holds it
+  const currentMark = (page) => (isActive(page) ? 'page' : isActiveOrAncestor(page) ? 'true' : undefined)
   const { useLocation } = useRouting()
   const location = useLocation()
 
@@ -126,6 +128,7 @@ function Header({ content, params, block }) {
       return (
         <Link
           href={page.navigableRoute}
+          aria-current={currentMark(page)}
           className={cn('text-sm font-medium transition-colors', getLinkStyles(isPageActive))}
         >
           {page.label || page.title}
@@ -141,6 +144,9 @@ function Header({ content, params, block }) {
         onMouseLeave={() => setOpenDropdown(null)}
       >
         <button
+          type="button"
+          aria-expanded={isDropdownOpen}
+          aria-current={isPageActive ? 'true' : undefined}
           className={cn(
             'flex items-center gap-1 text-sm font-medium transition-colors',
             getLinkStyles(isPageActive)
@@ -161,6 +167,7 @@ function Header({ content, params, block }) {
               {/* Link to parent page */}
               <Link
                 href={page.navigableRoute}
+                aria-current={isActive(page) ? 'page' : undefined}
                 className={cn(
                   'block px-4 py-2 text-sm transition-colors',
                   isActive(page)
@@ -176,6 +183,7 @@ function Header({ content, params, block }) {
                 <Link
                   key={child.route}
                   href={child.navigableRoute}
+                  aria-current={isActive(child) ? 'page' : undefined}
                   className={cn(
                     'block px-4 py-2 text-sm transition-colors',
                     isActive(child)
@@ -204,6 +212,7 @@ function Header({ content, params, block }) {
         <div className="flex items-center">
           <Link
             href={page.navigableRoute}
+            aria-current={isActive(page) ? 'page' : undefined}
             className={cn(
               'flex-1 block px-3 py-2 text-base font-medium rounded-md',
               depth > 0 && 'pl-6 text-sm',
@@ -284,6 +293,7 @@ function Header({ content, params, block }) {
                       <Link
                         reload
                         href={website.getLocaleUrl(locale.code, location.pathname)}
+                        aria-current={locale.code === activeLocale ? 'true' : undefined}
                         className={cn(
                           'px-1 transition-colors',
                           locale.code === activeLocale
@@ -349,6 +359,7 @@ function Header({ content, params, block }) {
                       key={locale.code}
                       reload
                       href={website.getLocaleUrl(locale.code, location.pathname)}
+                      aria-current={locale.code === activeLocale ? 'true' : undefined}
                       className={cn(
                         'px-2 py-1 text-sm rounded',
                         locale.code === activeLocale

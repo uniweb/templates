@@ -5,6 +5,11 @@ import { Leaf } from 'lucide-react'
 function Header({ content, params, block }) {
   const { website } = useWebsite()
   const { isActive, isActiveOrAncestor } = useActiveRoute()
+  // What the active styles say to the eye: `page` is the page being read, `true` an item that holds it
+  const currentMark = (item) => {
+    const target = item.route ? item : item.href
+    return isActive(target) ? 'page' : isActiveOrAncestor(target) ? 'true' : undefined
+  }
   const scrolled = useScrolled(20)
   const { isOpen: mobileMenuOpen, toggle: toggleMobileMenu, close: closeMobileMenu } = useMobileMenu()
 
@@ -55,6 +60,7 @@ function Header({ content, params, block }) {
       <Link
         key={item.route || item.href || index}
         href={href}
+        aria-current={currentMark(item)}
         className={cn(
           'inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors',
           getLinkStyles(active)
@@ -145,6 +151,7 @@ function Header({ content, params, block }) {
                   <Link
                     key={item.route || item.href || i}
                     href={href}
+                    aria-current={currentMark(item)}
                     className={cn(
                       'flex items-center gap-2 px-3 py-2 text-base font-medium rounded-md',
                       active

@@ -27,9 +27,11 @@ function Header({ content, params, block }) {
   // Kit hooks for common patterns
   const scrolled = useScrolled(0)
   const { isOpen: mobileMenuOpen, toggle: toggleMobileMenu, close: closeMobileMenu } = useMobileMenu()
-  const { isActiveOrAncestor, route: currentRoute } = useActiveRoute()
+  const { isActive, isActiveOrAncestor, route: currentRoute } = useActiveRoute()
   // By its pages too: a folder promoted to `/` holds them under its own name, not under `/`.
   const isCurrent = (page) => isActiveOrAncestor(page) || page.children?.some(isCurrent)
+  // What the active styles say to the eye: `page` is the page being read, `true` an item that holds it
+  const currentMark = (page) => (isActive(page) ? 'page' : isCurrent(page) ? 'true' : undefined)
 
   // Local state
   const [searchOpen, setSearchOpen] = useState(false)
@@ -136,6 +138,7 @@ function Header({ content, params, block }) {
                 <Link
                   key={version.id}
                   href={version.href}
+                  aria-current={version.id === currentVersion?.id ? 'true' : undefined}
                   className={cn(
                     'flex items-center justify-between px-3 py-2 text-sm transition-colors',
                     version.id === currentVersion?.id
@@ -202,6 +205,7 @@ function Header({ content, params, block }) {
             key={locale.code}
             reload
             href={website.getLocaleUrl(locale.code)}
+            aria-current={locale.code === activeLocale ? 'true' : undefined}
             className={cn(
               'px-2 py-1 text-xs font-medium rounded-md transition-colors uppercase',
               locale.code === activeLocale
@@ -247,6 +251,7 @@ function Header({ content, params, block }) {
                   key={locale.code}
                   reload
                   href={website.getLocaleUrl(locale.code)}
+                  aria-current={locale.code === activeLocale ? 'true' : undefined}
                   className={cn(
                     'block px-4 py-2 text-sm transition-colors',
                     locale.code === activeLocale
@@ -377,6 +382,7 @@ function Header({ content, params, block }) {
                 <Link
                   key={page.route}
                   href={page.navigableRoute}
+                  aria-current={currentMark(page)}
                   className={cn(
                     'px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap',
                     isCurrent(page)
@@ -397,6 +403,7 @@ function Header({ content, params, block }) {
                 <Link
                   key={page.route}
                   href={page.navigableRoute}
+                  aria-current={currentMark(page)}
                   className={cn(
                     'px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap',
                     isCurrent(page)
@@ -434,6 +441,7 @@ function Header({ content, params, block }) {
                 <Link
                   key={page.route}
                   href={page.navigableRoute}
+                  aria-current={currentMark(page)}
                   className={cn(
                     'block px-3 py-2 text-base font-medium rounded-md',
                     isCurrent(page)
@@ -456,6 +464,7 @@ function Header({ content, params, block }) {
                     <Link
                       key={version.id}
                       href={version.href}
+                      aria-current={version.id === currentVersion?.id ? 'true' : undefined}
                       className={cn(
                         'flex items-center justify-between px-3 py-2 text-base rounded-md',
                         version.id === currentVersion?.id
@@ -481,6 +490,7 @@ function Header({ content, params, block }) {
                       key={locale.code}
                       reload
                       href={website.getLocaleUrl(locale.code)}
+                      aria-current={locale.code === activeLocale ? 'true' : undefined}
                       className={cn(
                         'block px-3 py-2 text-base rounded-md',
                         locale.code === activeLocale
