@@ -37,6 +37,8 @@ export default function Header({ content }) {
 /**
  * The engine's mails link to the site's home page, with a token in the address: a link to sign in
  * with, say. The app is what finishes it, so whoever follows one goes on to the app, token and all.
+ * They land on the screen they asked for the link on, or on the app's first one when they asked in
+ * another browser.
  */
 function usePassMailedLinksTo(app) {
   const { website } = useWebsite()
@@ -45,10 +47,13 @@ function usePassMailedLinksTo(app) {
   const navigate = useNavigate()
 
   useEffect(() => {
-    if (!app || !readMailedLink(search)) return
+    const link = readMailedLink(search)
+    if (!app || !link) return
     const route = resolveRoute(app, website)
-    const isThere = pathname === route || pathname.startsWith(`${route}/`)
-    if (!isThere) navigate(route + search, { replace: true })
+    const isInApp = (address) => `${address.split('?')[0]}/`.startsWith(`${route}/`)
+    if (isInApp(pathname)) return
+    const to = link.from && isInApp(link.from) ? link.from : route
+    navigate(to + (to.includes('?') ? '&' : '?') + search.slice(1), { replace: true })
   }, [app, website, pathname, search, navigate])
 }
 
