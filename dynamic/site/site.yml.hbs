@@ -19,8 +19,9 @@ services:
 # build's output.
 queries:
   # External queries — public, keyless APIs, declared here and named by the pages
-  # that show them. A query with `url:` is fetched from that address in the visitor's
-  # browser; `transform:` is the dot-path to its records in the response.
+  # that show them. A query with `url:` is fetched from that address: by the visitor's
+  # browser on a static site, or by a host that renders the page on request.
+  # `transform:` is the dot-path to its records in the response.
   weather:
     url: https://api.open-meteo.com/v1/forecast?latitude=31.0&longitude=103.2&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&wind_speed_unit=ms
     transform: current
