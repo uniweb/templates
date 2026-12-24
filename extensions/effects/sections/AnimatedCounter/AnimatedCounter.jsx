@@ -33,39 +33,41 @@ function AnimatedCounter({ content, params }) {
   }, [])
 
   return (
-    <section ref={sectionRef} className="py-20 px-6 bg-gray-50">
-      <div className="max-w-6xl mx-auto">
-        {(title || subtitle) && (
-          <div className="text-center mb-16">
-            {title && (
-              <H1 text={title} className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4" />
-            )}
-            {subtitle && (
-              <H2 text={subtitle} className="text-xl text-gray-600" />
-            )}
-          </div>
-        )}
-        {items.length > 0 && (
-          <div className={cn(
-            'grid gap-8',
-            items.length === 2 && 'sm:grid-cols-2 max-w-2xl mx-auto',
-            items.length === 3 && 'sm:grid-cols-3',
-            items.length >= 4 && 'sm:grid-cols-2 lg:grid-cols-4'
-          )}>
-            {items.map((item, i) => (
-              <CounterCard
-                key={i}
-                target={item.title}
-                label={item.paragraphs?.[0] || item.subtitle}
-                visible={visible}
-                duration={duration}
-                delay={i * 150}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-    </section>
+    <div className="ext-effects">
+      <section ref={sectionRef} className="py-20 px-6 bg-gray-50">
+        <div className="max-w-6xl mx-auto">
+          {(title || subtitle) && (
+            <div className="text-center mb-16">
+              {title && (
+                <H1 text={title} className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4" />
+              )}
+              {subtitle && (
+                <H2 text={subtitle} className="text-xl text-gray-600" />
+              )}
+            </div>
+          )}
+          {items.length > 0 && (
+            <div className={cn(
+              'grid gap-8',
+              items.length === 2 && 'sm:grid-cols-2 max-w-2xl mx-auto',
+              items.length === 3 && 'sm:grid-cols-3',
+              items.length >= 4 && 'sm:grid-cols-2 lg:grid-cols-4'
+            )}>
+              {items.map((item, i) => (
+                <CounterCard
+                  key={i}
+                  target={item.title}
+                  label={item.paragraphs?.[0] || item.subtitle}
+                  visible={visible}
+                  duration={duration}
+                  delay={i * 150}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
   )
 }
 

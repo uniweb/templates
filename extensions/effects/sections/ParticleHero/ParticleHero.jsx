@@ -87,47 +87,49 @@ function ParticleHero({ content, params }) {
   }, [particleCount, speed])
 
   return (
-    <section className="relative overflow-hidden py-24 sm:py-32 px-6 bg-gradient-to-br from-gray-900 via-slate-800 to-gray-900 text-white">
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 w-full h-full pointer-events-none"
-      />
-      <div className="relative z-10 max-w-4xl mx-auto text-center">
-        {title && (
-          <H1
-            text={title}
-            className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-tight"
-          />
-        )}
-        {subtitle && (
-          <P text={subtitle} className="text-xl sm:text-2xl font-medium mb-4 text-slate-300" />
-        )}
-        {paragraphs[0] && (
-          <P
-            text={paragraphs[0]}
-            className="text-lg mb-10 leading-relaxed text-slate-300 max-w-2xl mx-auto"
-          />
-        )}
-        {links.length > 0 && (
-          <div className="flex gap-4 flex-wrap justify-center">
-            {links.map((link, i) => (
-              <Link
-                key={i}
-                href={link.href}
-                className={cn(
-                  'inline-flex items-center px-8 py-4 font-semibold rounded-xl transition-all',
-                  i === 0
-                    ? 'bg-primary text-white hover:bg-blue-600 shadow-lg shadow-primary/30'
-                    : 'border border-white/20 text-white hover:bg-white/10 backdrop-blur-sm'
-                )}
-              >
-                {link.label}
-              </Link>
-            ))}
-          </div>
-        )}
-      </div>
-    </section>
+    <div className="ext-effects">
+      <section className="relative overflow-hidden py-24 sm:py-32 px-6 bg-gradient-to-br from-gray-900 via-slate-800 to-gray-900 text-white">
+        <canvas
+          ref={canvasRef}
+          className="absolute inset-0 w-full h-full pointer-events-none"
+        />
+        <div className="relative z-10 max-w-4xl mx-auto text-center">
+          {title && (
+            <H1
+              text={title}
+              className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-tight"
+            />
+          )}
+          {subtitle && (
+            <P text={subtitle} className="text-xl sm:text-2xl font-medium mb-4 text-slate-300" />
+          )}
+          {paragraphs[0] && (
+            <P
+              text={paragraphs[0]}
+              className="text-lg mb-10 leading-relaxed text-slate-300 max-w-2xl mx-auto"
+            />
+          )}
+          {links.length > 0 && (
+            <div className="flex gap-4 flex-wrap justify-center">
+              {links.map((link, i) => (
+                <Link
+                  key={i}
+                  href={link.href}
+                  className={cn(
+                    'inline-flex items-center px-8 py-4 font-semibold rounded-xl transition-all',
+                    i === 0
+                      ? 'bg-primary text-white hover:bg-blue-600 shadow-lg shadow-primary/30'
+                      : 'border border-white/20 text-white hover:bg-white/10 backdrop-blur-sm'
+                  )}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+    </div>
   )
 }
 

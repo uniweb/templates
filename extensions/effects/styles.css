@@ -1,15 +1,11 @@
-/* Tailwind reads this whole foundation, in its own build and in a site's, so no folder can be left out. */
-@import "tailwindcss" source("./");
+/* This extension's Tailwind classes work inside an element with the class `ext-effects`, and nowhere else
+   on the page: the site's foundation has a stylesheet of its own there, whose classes they would undo.
+   Each section type here gives its outermost element that class. */
+@import "tailwindcss/theme.css" layer(theme);
 @import "@uniweb/kit/theme-tokens.css";
 
-/* Particle animation */
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-20px); }
-}
-
-/* Counter animation */
-@keyframes countFadeIn {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+@layer utilities {
+  .ext-effects {
+    @tailwind utilities;
+  }
 }
