@@ -3,6 +3,7 @@
 name: logentry
 label: Logbook entry
 description: One dated entry of the field logbook.
+preview: { description: summary }   # what a link to an entry's page, and a search result, say under its title
 fields:
   title:   { type: string, required: true }
   date:    { type: date }
