@@ -31,7 +31,7 @@ function Navbar({ content, params }) {
   const shouldShowSearch = showSearch === 'always' || (showSearch === 'auto' && searchEnabled)
 
   // Intent-based search preloading (only loads index on hover/focus/shortcut)
-  const { triggerPreload, client: searchClient } = useSearchPrefetch(website)
+  const { triggerPreload } = useSearchPrefetch(website)
 
   // Search keyboard shortcut — this foundation's choice of key, and it
   // triggers preload immediately. `mod` is Cmd on Apple, Ctrl elsewhere.
@@ -216,7 +216,6 @@ function Navbar({ content, params }) {
         <SearchModal
           isOpen={searchOpen}
           onClose={() => setSearchOpen(false)}
-          searchClient={searchClient}
         />
       )}
     </header>

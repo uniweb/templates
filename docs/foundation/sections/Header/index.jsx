@@ -56,7 +56,7 @@ function Header({ content, params, block }) {
   const shouldShowSearch = showSearch === 'always' || (showSearch === 'auto' && searchEnabled)
 
   // Intent-based search preloading
-  const { triggerPreload, client: searchClient } = useSearchPrefetch(website)
+  const { triggerPreload } = useSearchPrefetch(website)
 
   // Search keyboard shortcut. The key is this foundation's choice, not the
   // framework's — `mod` resolves to Cmd on Apple platforms and Ctrl elsewhere.
@@ -548,7 +548,6 @@ function Header({ content, params, block }) {
         <SearchModal
           isOpen={searchOpen}
           onClose={() => setSearchOpen(false)}
-          searchClient={searchClient}
         />
       )}
     </>

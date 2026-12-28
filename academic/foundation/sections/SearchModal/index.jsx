@@ -1,109 +1,69 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react'
-import { Link, useWebsite, cn, useShortcutLabel, createSearchClient, isSearchEnabled } from '@uniweb/kit'
+import React, { useState, useEffect, useRef } from 'react'
+import { Link, useWebsite, cn, useShortcutLabel, useSearch, isSearchEnabled } from '@uniweb/kit'
 
 /**
  * SearchModal Component
  *
  * A modal search interface for academic sites.
- * Uses kit's search client (createSearchClient) — nothing to install.
+ * Uses kit's useSearch — nothing to install.
  *
  * Features:
  * - Keyboard navigation (↑↓ to navigate, Enter to select, Escape to close)
  * - Opened by a keyboard shortcut the Navbar binds with useShortcut
  * - Highlighted search matches
+ * - The rest of the results, eight at a time
  * - Mobile-responsive
  * - Intent-based index preloading (via useSearchPrefetch hook)
  */
-function SearchModal({ isOpen, onClose, searchClient }) {
+function SearchModal({ isOpen, onClose }) {
   const { website } = useWebsite()
 
+  // Nothing is preloaded here: the parent does it, with useSearchPrefetch
+  const { query: search, clear, results, isLoading, error, next, more, loadingMore } = useSearch(website)
   const [query, setQuery] = useState('')
-  const [results, setResults] = useState([])
-  const [isLoading, setIsLoading] = useState(false)
   const [selectedIndex, setSelectedIndex] = useState(0)
-  const [client, setClient] = useState(searchClient || null)
 
   const inputRef = useRef(null)
   const listRef = useRef(null)
-  const resultsRef = useRef(null)
-
-  // Initialize search client if not provided via props
-  useEffect(() => {
-    if (searchClient) {
-      setClient(searchClient)
-      return
-    }
-
-    if (!isSearchEnabled()) return
-
-    async function initSearch() {
-      try {
-        setClient(createSearchClient(website))
-        // Note: No preload here - use useSearchPrefetch in parent for intent-based loading
-      } catch (err) {
-        console.warn('Search not available:', err.message)
-      }
-    }
-
-    initSearch()
-  }, [website, searchClient])
 
   // Focus input when modal opens
   useEffect(() => {
     if (isOpen && inputRef.current) {
       inputRef.current.focus()
       setQuery('')
-      setResults([])
+      clear()
       setSelectedIndex(0)
     }
   }, [isOpen])
-
-  // Perform search
-  const performSearch = useCallback(async (searchQuery) => {
-    if (!client || !searchQuery.trim()) {
-      setResults([])
-      return
-    }
-
-    setIsLoading(true)
-    try {
-      const searchResults = await client.query(searchQuery, { limit: 8 })
-      setResults(searchResults)
-      setSelectedIndex(0)
-    } catch (err) {
-      console.error('Search error:', err)
-      setResults([])
-    } finally {
-      setIsLoading(false)
-    }
-  }, [client])
-
-  // Debounced search
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      performSearch(query)
-    }, 150)
-    return () => clearTimeout(timer)
-  }, [query, performSearch])
 
   // Keyboard navigation
   useEffect(() => {
     if (!isOpen) return
 
+    const resultAt = (index) => listRef.current?.querySelector(`[data-result="${index}"]`)
+    const select = (index) => {
+      setSelectedIndex(index)
+      resultAt(index)?.scrollIntoView({ block: 'nearest' })
+    }
+
     const handleKeyDown = (e) => {
       switch (e.key) {
         case 'ArrowDown':
           e.preventDefault()
-          setSelectedIndex(i => Math.min(i + 1, results.length - 1))
+          // Past the last one, the ones after it are asked for.
+          if (selectedIndex < results.length - 1) select(selectedIndex + 1)
+          else more()
           break
         case 'ArrowUp':
           e.preventDefault()
-          setSelectedIndex(i => Math.max(i - 1, 0))
+          if (selectedIndex > 0) select(selectedIndex - 1)
           break
         case 'Enter':
+          // On a link or a button, Enter is that one's own.
+          if (e.target !== inputRef.current) return
           e.preventDefault()
           // Through its link, so the language and the site's base path apply as on a click.
-          listRef.current?.querySelector(`[data-result="${selectedIndex}"]`)?.click()
+          resultAt(selectedIndex)?.click()
           break
         case 'Escape':
           e.preventDefault()
@@ -114,17 +74,7 @@ function SearchModal({ isOpen, onClose, searchClient }) {
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, results, selectedIndex, onClose])
-
-  // Scroll selected result into view
-  useEffect(() => {
-    if (resultsRef.current && results.length > 0) {
-      const selected = resultsRef.current.children[selectedIndex]
-      if (selected) {
-        selected.scrollIntoView({ block: 'nearest' })
-      }
-    }
-  }, [selectedIndex, results.length])
+  }, [isOpen, results, more, selectedIndex, onClose])
 
   if (!isOpen) return null
 
@@ -148,7 +98,11 @@ function SearchModal({ isOpen, onClose, searchClient }) {
               ref={inputRef}
               type="text"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => {
+                setQuery(e.target.value)
+                search(e.target.value, { limit: 8 })
+                setSelectedIndex(0)
+              }}
               placeholder={searchEnabled ? "Search..." : "Search not enabled"}
               disabled={!searchEnabled}
               className="flex-1 text-lg outline-none bg-transparent text-heading placeholder:text-subtle disabled:opacity-50"
@@ -163,10 +117,10 @@ function SearchModal({ isOpen, onClose, searchClient }) {
 
           {/* Results */}
           {searchEnabled && query && (
-            <div ref={resultsRef} className="max-h-[60vh] overflow-y-auto">
+            <div className="max-h-[60vh] overflow-y-auto">
               {results.length === 0 && !isLoading ? (
                 <div className="px-4 py-8 text-center text-subtle">
-                  No results found for "{query}"
+                  {error ? "The search didn't answer. Try again in a moment." : `No results found for "${query}"`}
                 </div>
               ) : (
                 <div ref={listRef} className="py-2">
@@ -176,7 +130,8 @@ function SearchModal({ isOpen, onClose, searchClient }) {
                       key={result.id}
                       href={result.href}
                       onClick={onClose}
-                      onMouseEnter={() => setSelectedIndex(index)}
+                      // Not on entering: a list that scrolls under a mouse at rest would take the arrow keys' choice
+                      onMouseMove={() => setSelectedIndex(index)}
                       className={cn(
                         'block px-4 py-3 transition-colors',
                         index === selectedIndex
@@ -202,6 +157,16 @@ function SearchModal({ isOpen, onClose, searchClient }) {
                       )}
                     </Link>
                   ))}
+                  {next && (
+                    <button
+                      type="button"
+                      onClick={more}
+                      disabled={loadingMore}
+                      className="block w-full px-4 py-3 text-sm font-medium text-link hover:bg-card transition-colors disabled:opacity-50"
+                    >
+                      Show more results
+                    </button>
+                  )}
                 </div>
               )}
             </div>

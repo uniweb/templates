@@ -28,7 +28,7 @@ function Header({ content, params, block }) {
 
   // Search state
   const [searchOpen, setSearchOpen] = useState(false)
-  const { query, results, isLoading, clear, triggerPreload, prefetchProps } = useSearchPrefetch(website)
+  const { query, results, isLoading, error, next, more, loadingMore, clear, triggerPreload, prefetchProps } = useSearchPrefetch(website)
   const [searchQuery, setSearchQuery] = useState('')
   const searchInputRef = useRef(null)
 
@@ -418,7 +418,7 @@ function Header({ content, params, block }) {
 
                 {!isLoading && searchQuery && results.length === 0 && (
                   <div className="p-4 text-center text-gray-500">
-                    No results found.
+                    {error ? "The search didn't answer. Try again in a moment." : 'No results found.'}
                   </div>
                 )}
 
@@ -427,7 +427,7 @@ function Header({ content, params, block }) {
                     {results.map((result, i) => (
                       <li key={result.id || i}>
                         <Link
-                          href={result.route || result.href}
+                          href={result.href}
                           onClick={closeSearch}
                           className="block px-4 py-3 hover:bg-gray-50 transition-colors"
                         >
@@ -447,6 +447,18 @@ function Header({ content, params, block }) {
                         </Link>
                       </li>
                     ))}
+                    {next && (
+                      <li>
+                        <button
+                          type="button"
+                          onClick={more}
+                          disabled={loadingMore}
+                          className="block w-full px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50"
+                        >
+                          Show more results
+                        </button>
+                      </li>
+                    )}
                   </ul>
                 )}
 
