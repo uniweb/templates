@@ -16,10 +16,9 @@ services:
   search: true
   records: true
 
-# Queries — each selects a set of records. `articles` reads the @std/article
-# records: markdown files in records/std/article/ — every file there is one.
-# They compile to JSON at build time and — when pushed to a backend — become
-# @std/article entities (the query's `schema:`).
+# Queries — each selects a set of the site's records. `articles` reads those of the
+# @std/article type: the ones people add in Uniweb App, live once saved, and the
+# markdown files in records/std/article/, each of which is one.
 queries:
   articles:
     schema: '@std/article'
