@@ -106,6 +106,8 @@ function SearchModal({ isOpen, onClose }) {
                 setQuery(e.target.value)
                 search(e.target.value, { limit: 10 })
                 setSelectedIndex(0)
+                // What these words find is read from its top, wherever the list was.
+                listRef.current?.scrollTo(0, 0)
               }}
               placeholder={searchEnabled ? "Search documentation..." : "Search not enabled"}
               disabled={!searchEnabled}
@@ -121,14 +123,14 @@ function SearchModal({ isOpen, onClose }) {
 
           {/* Results */}
           {searchEnabled && query && (
-            <div className="max-h-[60vh] overflow-y-auto">
+            <div ref={listRef} className="max-h-[60vh] overflow-y-auto">
               {results.length === 0 && !isLoading ? (
                 <div className="px-4 py-12 text-center text-subtle">
                   <p className="text-sm">{error ? "The search didn't answer" : `No results found for "${query}"`}</p>
                   <p className="text-xs mt-1 text-subtle">{error ? 'Try again in a moment' : 'Try different keywords'}</p>
                 </div>
               ) : (
-                <div ref={listRef} className="py-2">
+                <div className="py-2">
                   {results.map((result, index) => (
                     <Link
                       data-result={index}

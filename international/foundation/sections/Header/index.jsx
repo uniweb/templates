@@ -31,6 +31,7 @@ function Header({ content, params, block }) {
   const { query, results, isLoading, error, next, more, loadingMore, clear, triggerPreload, prefetchProps } = useSearchPrefetch(website)
   const [searchQuery, setSearchQuery] = useState('')
   const searchInputRef = useRef(null)
+  const searchResultsRef = useRef(null)
 
   // Keyboard shortcut to open search — this foundation's choice of key.
   // `mod` resolves to Cmd on Apple platforms and Ctrl elsewhere.
@@ -60,6 +61,8 @@ function Header({ content, params, block }) {
     const value = e.target.value
     setSearchQuery(value)
     query(value)
+    // What these words find is read from its top, wherever the list was.
+    searchResultsRef.current?.scrollTo(0, 0)
   }
 
   // Close search modal
@@ -409,7 +412,7 @@ function Header({ content, params, block }) {
               </div>
 
               {/* Search Results */}
-              <div className="max-h-96 overflow-y-auto">
+              <div ref={searchResultsRef} className="max-h-96 overflow-y-auto">
                 {isLoading && (
                   <div className="p-4 text-center text-gray-500">
                     Searching...
